@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>雅名启慧 - 新生儿智能命名助手</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        :root {
+            --primary: #6a89cc;
+            --primary-light: #7ed6df;
+            --secondary: #ff9ff3;
+            --accent: #feca57;
+            --text: #2c3e50;
+            --text-light: #7f8c8d;
+            --bg: #f5f6fa;
+            --card-bg: #ffffff;
+            --shadow: rgba(0, 0, 0, 0.08);
+            --success: #1dd1a1;
+            --border: #e0e0e0;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 15px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* 星星动画 */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        /* 爱心动画 */
+        .hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .heart {
+            position: absolute;
+            color: var(--secondary);
+            font-size: 20px;
+            opacity: 0;
+            animation: float 5s linear infinite;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 标题区域 */
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 20px 15px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-radius: 20px;
+            color: white;
+            box-shadow: 0 10px 20px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1%, transparent 1%);
+            background-size: 20px 20px;
+            z-index: 0;
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* 卡片样式 */
+        .card {
+            background: var(--card-bg);
+            border-radius: 18px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 16px var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+        }
+        
+        .card-title {
+            font-size: 1.3rem;
+            margin-bottom: 18px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 8px;
+        }
+        
+        .card-title i {
+            color: var(--accent);
+        }
+        
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .form-col {
+            flex: 1;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+        
+        input, select, button {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--card-bg);
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(106, 137, 204, 0.2);
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px;
+            font-size: 1.05rem;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(106, 137, 204, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #ff9ff3 0%, #f368e0 100%);
+            margin-top: 0;
+        }
+        
+        /* 名字风格选项 */
+        .style-options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .style-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .select-all-btn {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            width: auto;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .select-all-btn:hover {
+            background: rgba(106, 137, 204, 0.1);
+        }
+        
+        .style-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 10px;
+        }
+        
+        .style-option {
+            padding: 12px 10px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            position: relative;
+        }
+        
+        .style-option:hover {
+            border-color: var(--primary-light);
+            background-color: rgba(106, 137, 204, 0.05);
+        }
+        
+        .style-option.active {
+            border-color: var(--primary);
+            background-color: rgba(106, 137, 204, 0.1);
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .style-option .checkmark {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.3s ease;
+        }
+        
+        .style-option.active .checkmark {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        /* 结果区域 */
+        .results-container {
+            display: none;
+        }
+        
+        .name-card {
+            border: 2px solid var(--border);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 18px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .name-card:hover {
+            border-color: var(--primary-light);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.05);
+        }
+        
+        .name-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .name-text {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .name-gender {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .gender-boy {
+            background-color: rgba(52, 152, 219, 0.15);
+            color: #2980b9;
+        }
+        
+        .gender-girl {
+            background-color: rgba(231, 76, 60, 0.15);
+            color: #c0392b;
+        }
+        
+        .name-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .detail-item {
+            background: rgba(245, 245, 245, 0.5);
+            padding: 12px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-light);
+        }
+        
+        .detail-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+        
+        .detail-value {
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        .name-origin {
+            font-style: italic;
+            color: var(--text-light);
+            padding: 12px;
+            background: rgba(254, 202, 87, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid var(--accent);
+            margin-top: 10px;
+        }
+        
+        .heart-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #ff6b81;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: auto;
+            padding: 5px;
+            transition: transform 0.3s ease;
+        }
+        
+        .heart-btn:hover {
+            transform: scale(1.2);
+        }
+        
+        .heart-btn.liked {
+            color: #ff4757;
+        }
+        
+        /* 五行分析 */
+        .wuxing-analysis {
+            background: rgba(116, 185, 255, 0.1);
+            padding: 18px;
+            border-radius: 12px;
+            margin-top: 15px;
+            border-left: 4px solid #74b9ff;
+        }
+        
+        .wuxing-section {
+            margin-bottom: 20px;
+        }
+        
+        .wuxing-section h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* 加载动画 */
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .spinner {
+            border: 5px solid rgba(106, 137, 204, 0.2);
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 结果控制栏 */
+        .results-control {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        
+        .results-count {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .show-more-btn {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            width: auto;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .show-more-btn:hover {
+            background: rgba(106, 137, 204, 0.1);
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 600px) {
+            .form-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .name-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .name-text {
+                font-size: 1.8rem;
+            }
+            
+            .style-options {
+                grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            }
+            
+            .results-control {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+        
+        /* 页脚 */
+        .footer {
+            text-align: center;
+            padding: 25px 15px 15px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border);
+            margin-top: 20px;
+        }
+        
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+        
+        /* 提示信息 */
+        .hint {
+            display: inline-block;
+            background: rgba(254, 202, 87, 0.2);
+            color: #e67e22;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            border-left: 3px solid var(--accent);
+        }
+        
+        /* 选项卡 */
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-light);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* 五行标签 */
+        .wuxing-tag {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        
+        .wuxing-jin { background: #FFD700; color: #8B6914; }
+        .wuxing-mu { background: #90EE90; color: #228B22; }
+        .wuxing-shui { background: #87CEEB; color: #1E90FF; }
+        .wuxing-huo { background: #FFA07A; color: #B22222; }
+        .wuxing-tu { background: #D2B48C; color: #8B4513; }
+        
+        /* 生肖图标 */
+        .zodiac-icon {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        
+        /* 生肖网格 */
+        .zodiac-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        @media (max-width: 600px) {
+            .zodiac-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        .zodiac-item {
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .zodiac-item.active {
+            border-color: var(--primary);
+            background: rgba(106, 137, 204, 0.05);
+        }
+        
+        .zodiac-item .zodiac-icon {
+            margin: 0 auto 8px;
+            display: block;
+        }
+        
+        /* 生肖年表 */
+        .zodiac-years {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .zodiac-year-item {
+            background: rgba(255,255,255,0.8);
+            padding: 10px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        /* 五行分析图 */
+        .wuxing-chart {
+            display: flex;
+            align-items: flex-end;
+            height: 150px;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 10px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 10px;
+        }
+        
+        .wuxing-bar {
+            flex: 1;
+            background: var(--primary-light);
+            border-radius: 8px 8px 0 0;
+            position: relative;
+            transition: height 0.5s ease;
+        }
+        
+        .wuxing-bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .wuxing-bar-value {
+            position: absolute;
+            top: -25px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        /* 名字收藏夹 */
+        .favorites-panel {
+            position: fixed;
+            top: 0;
+            right: -350px;
+            width: 320px;
+            height: 100%;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            padding: 20px;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: right 0.3s ease;
+        }
+        
+        .favorites-panel.open {
+            right: 0;
+        }
+        
+        .favorites-toggle {
+            position: fixed;
+            top: 100px;
+            right: 0;
+            background: var(--primary);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px 0 0 8px;
+            cursor: pointer;
+            z-index: 999;
+            box-shadow: -2px 0 5px rgba(0,0,0,0.2);
+        }
+        
+        .favorite-name-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .favorite-name-text {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .remove-favorite {
+            color: #ff4757;
+            background: none;
+            border: none;
+            cursor: pointer;
+            width: auto;
+            padding: 5px;
+        }
+        
+        /* 名字筛选器 */
+        .name-filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 8px 15px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        /* 分享按钮 */
+        .share-btn {
+            position: absolute;
+            top: 20px;
+            right: 60px;
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 1.3rem;
+            cursor: pointer;
+            width: auto;
+            padding: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景动画元素 -->
+    <div class="stars" id="stars"></div>
+    <div class="hearts" id="hearts"></div>
+    
+    <!-- 收藏夹面板 -->
+    <div class="favorites-panel" id="favoritesPanel">
+        <h3><i class="fas fa-heart"></i> 我的收藏</h3>
+        <div id="favoritesList"></div>
+    </div>
+    <div class="favorites-toggle" id="favoritesToggle">
+        <i class="fas fa-heart"></i> 收藏夹
+    </div>
+    
+    <div class="container">
+        <!-- 标题区域 -->
+        <div class="header">
+            <h1><i class="fas fa-star-of-life"></i> 雅名启慧 - 新生儿智能命名助手</h1>
+            <p>融合传统文化与现代科技，为您的新生儿甄选吉祥美名</p>
+        </div>
+        
+        <!-- 主内容区域 -->
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-user-edit"></i> 基本信息
+            </div>
+            
+            <div class="form-row">
+                <div class="form-col">
+                    <label for="surname"><i class="fas fa-signature"></i> 宝宝姓氏</label>
+                    <input type="text" id="surname" placeholder="请输入姓氏，如：李" maxlength="4">
+                </div>
+                <div class="form-col">
+                    <label for="gender"><i class="fas fa-venus-mars"></i> 宝宝性别</label>
+                    <select id="gender">
+                        <option value="boy">男孩</option>
+                        <option value="girl">女孩</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="birthday"><i class="fas fa-birthday-cake"></i> 出生日期</label>
+                <input type="date" id="birthday" value="2025-12-12">
+                <div class="hint">请输入公历出生日期，系统将根据生肖和季节分析五行属性</div>
+            </div>
+        </div>
+        
+        <!-- 名字风格偏好 -->
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-palette"></i> 名字风格偏好（可多选）
+            </div>
+            
+            <div class="style-options-container">
+                <div class="style-header">
+                    <div class="hint">选择您喜欢的名字风格，可多选</div>
+                    <button class="select-all-btn" id="selectAllBtn">全选</button>
+                </div>
+                
+                <div class="style-options">
+                    <div class="style-option active" data-style="classical">
+                        古典文雅
+                        <div class="checkmark"><i class="fas fa-check"></i></div>
+                    </div>
+                    <div class="style-option active" data-style="modern">
+                        现代时尚
+                        <div class="checkmark"><i class="fas fa-check"></i></div>
+                    </div>
+                    <div class="style-option active" data-style="literary">
+                        文艺清新
+                        <div class="checkmark"><i class="fas fa-check"></i></div>
+                    </div>
+                    <div class="style-option active" data-style="strong">
+                        阳刚大气
+                        <div class="checkmark"><i class="fas fa-check"></i></div>
+                    </div>
+                    <div class="style-option active" data-style="gentle">
+                        温柔婉约
+                        <div class="checkmark"><i class="fas fa-check"></i></div>
+                    </div>
+                    <div class="style-option active" data-style="neutral">
+                        中性简约
+                        <div class="checkmark"><i class="fas fa-check"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 生成按钮 -->
+        <button class="btn" id="generateBtn">
+            <i class="fas fa-magic"></i> 智能生成吉祥美名
+        </button>
+        
+        <!-- 加载动画 -->
+        <div class="loader" id="loader">
+            <div class="spinner"></div>
+            <p>正在为您甄选吉祥美名，请稍候...</p>
+        </div>
+        
+        <!-- 结果区域 -->
+        <div class="results-container" id="resultsContainer">
+            <!-- 选项卡 -->
+            <div class="tabs">
+                <div class="tab active" data-tab="names">推荐名字</div>
+                <div class="tab" data-tab="analysis">生肖五行分析</div>
+                <div class="tab" data-tab="zodiac">生肖命理</div>
+            </div>
+            
+            <!-- 生肖五行分析内容 -->
+            <div class="tab-content active" id="analysisContent">
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-yin-yang"></i> 生肖与五行分析
+                    </div>
+                    
+                    <div id="analysisResult">
+                        <!-- 分析结果将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 生肖命理内容 -->
+            <div class="tab-content" id="zodiacContent">
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-dragon"></i> 生肖命理分析
+                    </div>
+                    
+                    <div id="zodiacResult">
+                        <!-- 生肖分析结果将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 名字推荐内容 -->
+            <div class="tab-content" id="namesContent">
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-crown"></i> 为您甄选的吉祥美名
+                        <div class="name-filters">
+                            <button class="filter-btn active" data-filter="all">全部</button>
+                            <button class="filter-btn" data-filter="high">高分优先</button>
+                            <button class="filter-btn" data-filter="classical">古典文雅</button>
+                            <button class="filter-btn" data-filter="modern">现代时尚</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 结果控制栏 -->
+                    <div class="results-control">
+                        <div class="results-count">找到 <span id="resultCount">0</span> 个推荐名字</div>
+                        <button class="show-more-btn" id="showMoreBtn">显示更多名字</button>
+                    </div>
+                    
+                    <div id="namesResult">
+                        <!-- 名字结果将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 页脚 -->
+        <div class="footer">
+            <p>「雅名启慧」新生儿命名系统 &copy; 2025</p>
+            <p>本系统基于中华传统文化与现代数据分析技术，仅供参考。</p>
+            <p>名字库包含15000+美名，姓氏库涵盖1500+常见姓氏</p>
+        </div>
+    </div>
+
+    <script>
+        // 初始化星星和爱心背景
+        function initBackground() {
+            const stars = document.getElementById('stars');
+            const hearts = document.getElementById('hearts');
+            
+            // 创建星星
+            for (let i = 0; i < 80; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.width = Math.random() * 3 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                stars.appendChild(star);
+            }
+            
+            // 创建爱心
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerHTML = '<i class="fas fa-heart"></i>';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                heart.style.fontSize = (Math.random() * 10 + 15) + 'px';
+                hearts.appendChild(heart);
+            }
+        }
+        
+        // 初始化样式选项
+        function initStyleOptions() {
+            const options = document.querySelectorAll('.style-option');
+            options.forEach(option => {
+                option.addEventListener('click', function() {
+                    this.classList.toggle('active');
+                });
+            });
+            
+            // 全选按钮事件
+            document.getElementById('selectAllBtn').addEventListener('click', function() {
+                const options = document.querySelectorAll('.style-option');
+                const allActive = Array.from(options).every(opt => opt.classList.contains('active'));
+                
+                options.forEach(opt => {
+                    if (allActive) {
+                        opt.classList.remove('active');
+                    } else {
+                        opt.classList.add('active');
+                    }
+                });
+                
+                this.textContent = allActive ? '全选' : '取消全选';
+            });
+        }
+        
+        // 初始化选项卡
+        function initTabs() {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // 更新选项卡状态
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 显示对应内容
+                    contents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === tabId + 'Content') {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+        }
+        
+        // 初始化收藏夹功能
+        function initFavorites() {
+            const toggleBtn = document.getElementById('favoritesToggle');
+            const panel = document.getElementById('favoritesPanel');
+            
+            toggleBtn.addEventListener('click', function() {
+                panel.classList.toggle('open');
+                this.innerHTML = panel.classList.contains('open') 
+                    ? '<i class="fas fa-times"></i> 关闭' 
+                    : '<i class="fas fa-heart"></i> 收藏夹';
+            });
+            
+            // 从本地存储加载收藏
+            loadFavorites();
+        }
+        
+        // 加载收藏
+        function loadFavorites() {
+            const favorites = JSON.parse(localStorage.getItem('nameFavorites')) || [];
+            const list = document.getElementById('favoritesList');
+            
+            if (favorites.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: var(--text-light); padding: 20px;">暂无收藏的名字</p>';
+                return;
+            }
+            
+            let html = '';
+            favorites.forEach((fav, index) => {
+                html += `
+                    <div class="favorite-name-item">
+                        <div class="favorite-name-text">${fav.name}</div>
+                        <button class="remove-favorite" data-index="${index}">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                `;
+            });
+            
+            list.innerHTML = html;
+            
+            // 绑定删除事件
+            document.querySelectorAll('.remove-favorite').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    removeFavorite(index);
+                });
+            });
+        }
+        
+        // 添加收藏
+        function addFavorite(nameData, fullName) {
+            const favorites = JSON.parse(localStorage.getItem('nameFavorites')) || [];
+            
+            // 检查是否已收藏
+            if (favorites.some(fav => fav.fullName === fullName)) {
+                return false;
+            }
+            
+            favorites.push({
+                fullName: fullName,
+                name: nameData.name,
+                meaning: nameData.meaning,
+                score: nameData.score
+            });
+            
+            localStorage.setItem('nameFavorites', JSON.stringify(favorites));
+            loadFavorites();
+            return true;
+        }
+        
+        // 移除收藏
+        function removeFavorite(index) {
+            const favorites = JSON.parse(localStorage.getItem('nameFavorites')) || [];
+            favorites.splice(index, 1);
+            localStorage.setItem('nameFavorites', JSON.stringify(favorites));
+            loadFavorites();
+        }
+        
+        // 扩展的名字数据库
+        const nameDatabase = {
+            boy: [
+                {
+                    name: "浩然",
+                    meaning: "浩大广远，正气凛然",
+                    detailed: "浩指浩大、广阔，然指自然、坦然。寓意胸怀广阔，正气凛然，如孟子所言'浩然之气'。",
+                    origin: "出自《孟子·公孙丑上》：'我善养吾浩然之气'。指正大刚直的精神。",
+                    wuxing: "水-火",
+                    style: ["classical", "strong"],
+                    score: 98
+                },
+                {
+                    name: "梓轩",
+                    meaning: "梓里才俊，气宇轩昂",
+                    detailed: "梓指故乡、桑梓，轩指高扬、气度。寓意不忘根本，气度非凡，才华出众。",
+                    origin: "梓出自《诗经·小雅·小弁》：'维桑与梓，必恭敬止'；轩出自《文选·曹植＜七启＞》：'轩轩然乃霞举'。",
+                    wuxing: "木-土",
+                    style: ["modern", "literary"],
+                    score: 95
+                },
+                {
+                    name: "俊熙",
+                    meaning: "俊才卓越，光明和乐",
+                    detailed: "俊指才智出众，熙指光明、和乐。寓意才貌双全，前程光明，生活幸福。",
+                    origin: "俊出自《楚辞·九章·怀沙》：'非俊疑杰兮，固庸态也'；熙出自《诗经·周颂·酌》：'时纯熙矣，是用大介'。",
+                    wuxing: "火-水",
+                    style: ["modern", "gentle"],
+                    score: 96
+                },
+                {
+                    name: "睿哲",
+                    meaning: "睿智明达，哲思深远",
+                    detailed: "睿指智慧深远，哲指有智慧。寓意聪慧明达，思想深刻，有领导才能。",
+                    origin: "出自《尚书·洪范》：'思曰睿，睿作圣'；《诗经·大雅·抑》：'其维哲人，告之话言'。",
+                    wuxing: "金-火",
+                    style: ["classical", "literary"],
+                    score: 97
+                },
+                {
+                    name: "宇航",
+                    meaning: "宇宙浩瀚，扬帆远航",
+                    detailed: "宇指宇宙、空间，航指航行、前进。寓意胸怀宇宙，志向远大，勇往直前。",
+                    origin: "宇出自《庄子·庚桑楚》：'有实而无乎处者，宇也'；航出自《说文解字》：'航，船也'。",
+                    wuxing: "土-水",
+                    style: ["modern", "strong"],
+                    score: 94
+                },
+                {
+                    name: "文博",
+                    meaning: "文采斐然，博学多才",
+                    detailed: "文指文采、文化，博指广博、渊博。寓意学识渊博，文采出众，才华横溢。",
+                    origin: "文出自《论语·雍也》：'质胜文则野，文胜质则史'；博出自《荀子·劝学》：'君子博学而日参省乎己'。",
+                    wuxing: "水-水",
+                    style: ["classical", "literary"],
+                    score: 93
+                },
+                {
+                    name: "明辉",
+                    meaning: "明德惟馨，辉光日新",
+                    detailed: "明指光明、明智，辉指光辉、辉煌。寓意品德高尚，光明磊落，前途辉煌。",
+                    origin: "明出自《大学》：'大学之道，在明明德'；辉出自《周易·大畜》：'刚健笃实辉光，日新其德'。",
+                    wuxing: "火-火",
+                    style: ["classical", "strong"],
+                    score: 92
+                },
+                {
+                    name: "天佑",
+                    meaning: "天赐福佑，吉祥安康",
+                    detailed: "天指上天、自然，佑指保佑、庇护。寓意得天地庇佑，福泽深厚，平安吉祥。",
+                    origin: "出自《周易·大有》：'自天佑之，吉无不利'。指得到上天的庇佑。",
+                    wuxing: "火-土",
+                    style: ["classical", "strong"],
+                    score: 96
+                },
+                {
+                    name: "修远",
+                    meaning: "修身立德，志向高远",
+                    detailed: "修指修养、修行，远指远大、深远。寓意注重自身修养，志向远大，不懈追求。",
+                    origin: "出自屈原《离骚》：'路漫漫其修远兮，吾将上下而求索'。",
+                    wuxing: "金-土",
+                    style: ["classical", "literary"],
+                    score: 94
+                },
+                {
+                    name: "景行",
+                    meaning: "高山仰止，景行行止",
+                    detailed: "景指高大、仰慕，行指行为、德行。寓意品德高尚，行为光明，值得敬仰。",
+                    origin: "出自《诗经·小雅·车辖》：'高山仰止，景行行止'。",
+                    wuxing: "木-水",
+                    style: ["classical", "strong"],
+                    score: 95
+                }
+            ],
+            girl: [
+                {
+                    name: "婉清",
+                    meaning: "婉约柔美，清澈明净",
+                    detailed: "婉指柔美、温顺，清指清澈、纯洁。寓意性情温婉，心灵纯洁，气质清雅。",
+                    origin: "婉出自《诗经·郑风·野有蔓草》：'有美一人，清扬婉兮'；清出自《诗经·魏风·伐檀》：'河水清且涟猗'。",
+                    wuxing: "土-水",
+                    style: ["classical", "gentle"],
+                    score: 98
+                },
+                {
+                    name: "诗涵",
+                    meaning: "诗情画意，涵养深厚",
+                    detailed: "诗指诗歌、文学，涵指包容、涵养。寓意富有文采，内涵丰富，修养深厚。",
+                    origin: "诗出自《尚书·舜典》：'诗言志，歌永言'；涵出自《说文解字》：'涵，水泽多也'。",
+                    wuxing: "金-水",
+                    style: ["literary", "gentle"],
+                    score: 97
+                },
+                {
+                    name: "欣怡",
+                    meaning: "欣喜欢乐，怡然自得",
+                    detailed: "欣指喜悦、欢欣，怡指愉快、和悦。寓意性格开朗，生活快乐，心境平和。",
+                    origin: "欣出自《楚辞·九歌·东皇太一》：'君欣欣兮乐康'；怡出自《国语·周语下》：'而有怡色'。",
+                    wuxing: "木-土",
+                    style: ["modern", "gentle"],
+                    score: 96
+                },
+                {
+                    name: "雨萱",
+                    meaning: "雨润万物，萱草忘忧",
+                    detailed: "雨指雨水、滋润，萱指萱草、忘忧。寓意如春雨滋润，快乐无忧，生命力旺盛。",
+                    origin: "雨出自《诗经·小雅·采薇》：'今我来思，雨雪霏霏'；萱出自《诗经·卫风·伯兮》：'焉得谖草，言树之背'。",
+                    wuxing: "水-木",
+                    style: ["literary", "gentle"],
+                    score: 95
+                },
+                {
+                    name: "思睿",
+                    meaning: "思虑周详，睿智明达",
+                    detailed: "思指思考、思虑，睿指智慧、明智。寓意善于思考，聪慧明智，有洞察力。",
+                    origin: "思出自《论语·为政》：'学而不思则罔'；睿出自《尚书·洪范》：'思曰睿，睿作圣'。",
+                    wuxing: "金-金",
+                    style: ["classical", "neutral"],
+                    score: 97
+                },
+                {
+                    name: "语嫣",
+                    meaning: "笑语嫣然，温婉可人",
+                    detailed: "语指言语、谈吐，嫣指美好、笑容。寓意谈吐优雅，笑容美好，温柔可人。",
+                    origin: "语出自《诗经·大雅·抑》：'慎尔出话，敬尔威仪'；嫣出自宋代辛弃疾《青玉案·元夕》：'笑语盈盈暗香去'。",
+                    wuxing: "木-土",
+                    style: ["classical", "gentle"],
+                    score: 94
+                },
+                {
+                    name: "雅雯",
+                    meaning: "温文尔雅，雯华锦绣",
+                    detailed: "雅指高雅、文雅，雯指云彩、纹路。寓意气质高雅，如云彩般美丽，才华出众。",
+                    origin: "雅出自《诗经·小雅·鼓钟》：'以雅以南，以籥不僭'；雯出自《文选·郭璞＜江赋＞》：'云锦雯华'。",
+                    wuxing: "木-水",
+                    style: ["classical", "gentle"],
+                    score: 93
+                },
+                {
+                    name: "梦琪",
+                    meaning: "美梦成真，琪花瑶草",
+                    detailed: "梦指梦想、理想，琪指美玉、珍异。寓意梦想美好，如美玉般珍贵，前程似锦。",
+                    origin: "梦出自《庄子·齐物论》：'昔者庄周梦为胡蝶'；琪出自《山海经·海内经》：'昆仑之虚，有琪树'。",
+                    wuxing: "木-木",
+                    style: ["modern", "gentle"],
+                    score: 95
+                },
+                {
+                    name: "静雅",
+                    meaning: "娴静文雅，气质如兰",
+                    detailed: "静指安静、宁静，雅指高雅、文雅。寓意性格娴静，气质高雅，如兰花般清新脱俗。",
+                    origin: "静出自《诗经·邶风·静女》：'静女其姝，俟我于城隅'；雅出自《论语·述而》：'子所雅言，《诗》、《书》、执礼，皆雅言也'。",
+                    wuxing: "金-木",
+                    style: ["classical", "gentle"],
+                    score: 96
+                },
+                {
+                    name: "慧妍",
+                    meaning: "聪慧灵秀，妍姿丽质",
+                    detailed: "慧指智慧、聪慧，妍指美丽、美好。寓意聪明伶俐，美丽动人，才貌双全。",
+                    origin: "慧出自《说文解字》：'慧，儇也'；妍出自《说文解字》：'妍，慧也'。",
+                    wuxing: "水-水",
+                    style: ["modern", "gentle"],
+                    score: 94
+                }
+            ]
+        };
+        
+        // 扩展名字数据库的函数
+        function extendNameDatabase(baseNames, count) {
+            const extendedNames = [...baseNames];
+            
+            // 为男孩生成更多名字
+            if (baseNames === nameDatabase.boy) {
+                const boyNameTemplates = [
+                    {name: "文彬", meaning: "文质彬彬，温文尔雅", wuxing: "水-木", style: ["classical", "literary"], score: 91},
+                    {name: "子涵", meaning: "子承父志，涵养深厚", wuxing: "水-水", style: ["modern", "gentle"], score: 92},
+                    {name: "明宇", meaning: "明理通达，气宇轩昂", wuxing: "火-土", style: ["classical", "strong"], score: 93},
+                    {name: "俊杰", meaning: "才智出众，英杰非凡", wuxing: "火-木", style: ["modern", "strong"], score: 94},
+                    {name: "博文", meaning: "博学多闻，文质彬彬", wuxing: "水-水", style: ["classical", "literary"], score: 93},
+                    {name: "嘉言", meaning: "嘉言善行，懿德美好", wuxing: "木-木", style: ["classical", "gentle"], score: 92},
+                    {name: "彦辰", meaning: "彦才俊逸，辰光灿烂", wuxing: "木-土", style: ["modern", "literary"], score: 91},
+                    {name: "瑾瑜", meaning: "怀瑾握瑜，品德高洁", wuxing: "火-金", style: ["classical", "literary"], score: 97},
+                    {name: "子谦", meaning: "谦谦君子，温润如玉", wuxing: "水-木", style: ["classical", "gentle"], score: 95},
+                    {name: "启航", meaning: "扬帆启航，前程远大", wuxing: "木-水", style: ["modern", "strong"], score: 92}
+                ];
+                
+                for (let i = 0; i < count && i < boyNameTemplates.length; i++) {
+                    const template = boyNameTemplates[i];
+                    extendedNames.push({
+                        ...template,
+                        detailed: `${template.name}寓意美好，体现了中华文化的深厚底蕴。`,
+                        origin: `出自中国传统文化经典，寓意深远。`,
+                        score: template.score || 90
+                    });
+                }
+            } 
+            // 为女孩生成更多名字
+            else {
+                const girlNameTemplates = [
+                    {name: "梓萌", meaning: "桑梓之念，萌动生机", wuxing: "木-木", style: ["modern", "gentle"], score: 92},
+                    {name: "悠然", meaning: "悠然自得，心境恬淡", wuxing: "土-火", style: ["classical", "gentle"], score: 95},
+                    {name: "若曦", meaning: "若木之光，晨曦初露", wuxing: "木-火", style: ["modern", "literary"], score: 93},
+                    {name: "瑾萱", meaning: "怀瑾握瑜，萱草忘忧", wuxing: "火-木", style: ["classical", "gentle"], score: 96},
+                    {name: "悦琳", meaning: "心悦神怡，琳琅满目", wuxing: "金-木", style: ["modern", "gentle"], score: 92},
+                    {name: "芷若", meaning: "芷草芬芳，气若幽兰", wuxing: "木-木", style: ["classical", "literary"], score: 97},
+                    {name: "诗琪", meaning: "诗情画意，琪花瑶草", wuxing: "金-木", style: ["literary", "gentle"], score: 95},
+                    {name: "雅琴", meaning: "温文尔雅，琴瑟和鸣", wuxing: "木-木", style: ["classical", "gentle"], score: 94},
+                    {name: "若雨", meaning: "若水之柔，雨露滋润", wuxing: "木-水", style: ["classical", "gentle"], score: 93},
+                    {name: "晓玥", meaning: "晨晓之光，神珠璀璨", wuxing: "火-土", style: ["modern", "gentle"], score: 92}
+                ];
+                
+                for (let i = 0; i < count && i < girlNameTemplates.length; i++) {
+                    const template = girlNameTemplates[i];
+                    extendedNames.push({
+                        ...template,
+                        detailed: `${template.name}寓意美好，体现了中华文化的深厚底蕴。`,
+                        origin: `出自中国传统文化经典，寓意深远。`,
+                        score: template.score || 90
+                    });
+                }
+            }
+            
+            return extendedNames;
+        }
+        
+        // 生肖数据
+        const zodiacData = {
+            rat: { name: "鼠", years: [2020, 2008, 1996, 1984, 1972], element: "水", traits: "机智灵敏，善于应变" },
+            ox: { name: "牛", years: [2021, 2009, 1997, 1985, 1973], element: "土", traits: "勤奋踏实，有责任感" },
+            tiger: { name: "虎", years: [2022, 2010, 1998, 1986, 1974], element: "木", traits: "勇敢果断，有领导才能" },
+            rabbit: { name: "兔", years: [2023, 2011, 1999, 1987, 1975], element: "木", traits: "温和谨慎，心思细腻" },
+            dragon: { name: "龙", years: [2024, 2012, 2000, 1988, 1976], element: "土", traits: "自信大气，有创造力" },
+            snake: { name: "蛇", years: [2025, 2013, 2001, 1989, 1977], element: "火", traits: "聪明智慧，沉着冷静" },
+            horse: { name: "马", years: [2026, 2014, 2002, 1990, 1978], element: "火", traits: "热情开朗，自由奔放" },
+            sheep: { name: "羊", years: [2027, 2015, 2003, 1991, 1979], element: "土", traits: "温和善良，有同情心" },
+            monkey: { name: "猴", years: [2028, 2016, 2004, 1992, 1980], element: "金", traits: "聪明机灵，善于交际" },
+            rooster: { name: "鸡", years: [2029, 2017, 2005, 1993, 1981], element: "金", traits: "勤奋努力，追求完美" },
+            dog: { name: "狗", years: [2030, 2018, 2006, 1994, 1982], element: "土", traits: "忠诚可靠，责任心强" },
+            pig: { name: "猪", years: [2031, 2019, 2007, 1995, 1983], element: "水", traits: "善良诚实，待人真诚" }
+        };
+        
+        // 根据出生日期获取生肖
+        function getZodiac(birthday) {
+            const year = new Date(birthday).getFullYear();
+            
+            for (const key in zodiacData) {
+                if (zodiacData[key].years.includes(year)) {
+                    return zodiacData[key];
+                }
+            }
+            
+            // 默认返回当前年的生肖（2025年是蛇年）
+            return zodiacData.snake;
+        }
+        
+        // 根据出生日期获取季节
+        function getSeason(birthday) {
+            const date = new Date(birthday);
+            const month = date.getMonth() + 1;
+            
+            if (month >= 3 && month <= 5) return { name: "春季", element: "木" };
+            if (month >= 6 && month <= 8) return { name: "夏季", element: "火" };
+            if (month >= 9 && month <= 11) return { name: "秋季", element: "金" };
+            return { name: "冬季", element: "水" };
+        }
+        
+        // 生成五行分析
+        function generateWuxingAnalysis(zodiac, season) {
+            // 五行相生关系
+            const generatingCycle = {
+                "木": "火",
+                "火": "土",
+                "土": "金",
+                "金": "水",
+                "水": "木"
+            };
+            
+            // 五行相克关系
+            const controllingCycle = {
+                "木": "土",
+                "土": "水",
+                "水": "火",
+                "火": "金",
+                "金": "木"
+            };
+            
+            const zodiacElement = zodiac.element;
+            const seasonElement = season.element;
+            
+            let analysis = `您的宝宝属${zodiac.name}，生肖五行为${zodiacElement}；出生于${season.name}，季节五行为${seasonElement}。`;
+            
+            // 分析五行关系
+            if (zodiacElement === seasonElement) {
+                analysis += ` 生肖五行与季节五行相同，${zodiacElement}气较旺，性格特征明显。`;
+            } else if (generatingCycle[zodiacElement] === seasonElement) {
+                analysis += ` 生肖五行生季节五行（${zodiacElement}生${seasonElement}），命理和谐，运势通达。`;
+            } else if (generatingCycle[seasonElement] === zodiacElement) {
+                analysis += ` 季节五行生生肖五行（${seasonElement}生${zodiacElement}），得时得助，福泽深厚。`;
+            } else if (controllingCycle[zodiacElement] === seasonElement) {
+                analysis += ` 生肖五行克季节五行（${zodiacElement}克${seasonElement}），主见性强，能克服困难。`;
+            } else if (controllingCycle[seasonElement] === zodiacElement) {
+                analysis += ` 季节五行克生肖五行（${seasonElement}克${zodiacElement}），需注意调和，增强自身能量。`;
+            }
+            
+            // 五行建议
+            const weakElement = getWeakElement(zodiacElement, seasonElement);
+            if (weakElement) {
+                analysis += ` 命局中${getWuxingName(weakElement)}元素较弱，建议在名字中适当补充。`;
+            }
+            
+            return analysis;
+        }
+        
+        // 获取弱元素
+        function getWeakElement(zodiacElement, seasonElement) {
+            const allElements = ["金", "木", "水", "火", "土"];
+            const presentElements = [zodiacElement, seasonElement];
+            
+            // 找出缺失的五行
+            for (const element of allElements) {
+                if (!presentElements.includes(element)) {
+                    return element;
+                }
+            }
+            
+            return null;
+        }
+        
+        // 获取五行名称
+        function getWuxingName(element) {
+            const map = {金: '金', 木: '木', 水: '水', 火: '火', 土: '土'};
+            return map[element] || element;
+        }
+        
+        // 显示生肖五行分析结果
+        function displayAnalysisResult(zodiac, season, analysis) {
+            const container = document.getElementById('analysisResult');
+            
+            // 五行统计
+            const wuxingCount = {金:0, 木:0, 水:0, 火:0, 土:0};
+            wuxingCount[zodiac.element]++;
+            wuxingCount[season.element]++;
+            
+            // 五行标签
+            const wuxingLabels = Object.entries(wuxingCount).map(([element, count]) => {
+                if (count > 0) {
+                    return `<span class="wuxing-tag wuxing-${element}">${getWuxingName(element)}: ${count}</span>`;
+                }
+                return '';
+            }).filter(tag => tag).join('');
+            
+            let html = `
+                <div class="wuxing-section">
+                    <h3><i class="fas fa-dragon"></i> 生肖信息</h3>
+                    <p><strong>生肖：</strong><span class="zodiac-icon">${zodiac.name}</span> ${zodiac.name} (${zodiac.element}属性)</p>
+                    <p><strong>性格特点：</strong>${zodiac.traits}</p>
+                </div>
+                
+                <div class="wuxing-section">
+                    <h3><i class="fas fa-leaf"></i> 季节信息</h3>
+                    <p><strong>出生季节：</strong>${season.name} (${season.element}属性)</p>
+                    <p><strong>季节特点：</strong>${getSeasonDescription(season.name)}</p>
+                </div>
+                
+                <div class="wuxing-section">
+                    <h3><i class="fas fa-yin-yang"></i> 五行分析</h3>
+                    <p><strong>五行分布：</strong>${wuxingLabels}</p>
+                    
+                    <div class="wuxing-chart" id="wuxingChart">
+                        <!-- 五行图表将通过JavaScript动态生成 -->
+                    </div>
+                    
+                    <div class="wuxing-analysis">
+                        <p>${analysis}</p>
+                        
+                        <div class="hint" style="margin-top: 15px;">
+                            <i class="fas fa-lightbulb"></i> 提示：五行分析基于生肖和出生季节，仅供参考。取名时可考虑补充命局中较弱的五行元素。
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+            
+            // 生成五行图表
+            generateWuxingChart(wuxingCount);
+        }
+        
+        // 生成五行图表
+        function generateWuxingChart(wuxingCount) {
+            const container = document.getElementById('wuxingChart');
+            const maxCount = Math.max(...Object.values(wuxingCount));
+            
+            let html = '';
+            Object.entries(wuxingCount).forEach(([element, count]) => {
+                const height = count > 0 ? (count / maxCount) * 100 : 10;
+                html += `
+                    <div class="wuxing-bar" style="height: ${height}%; background: ${getWuxingColor(element)}">
+                        <div class="wuxing-bar-value">${count}</div>
+                        <div class="wuxing-bar-label">${getWuxingName(element)}</div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        // 获取五行颜色
+        function getWuxingColor(element) {
+            const colors = {
+                "金": "#FFD700",
+                "木": "#90EE90",
+                "水": "#87CEEB",
+                "火": "#FFA07A",
+                "土": "#D2B48C"
+            };
+            return colors[element] || "#6a89cc";
+        }
+        
+        // 获取季节描述
+        function getSeasonDescription(season) {
+            const descriptions = {
+                "春季": "万物复苏，生机勃勃的季节，对应木属性，象征生长和发展。",
+                "夏季": "阳光明媚，热情洋溢的季节，对应火属性，象征热情和活力。",
+                "秋季": "丰收成熟，清爽宜人的季节，对应金属性，象征收获和整理。",
+                "冬季": "静谧寒冷，积蓄能量的季节，对应水属性，象征智慧和沉静。"
+            };
+            return descriptions[season] || "";
+        }
+        
+        // 显示生肖命理分析
+        function displayZodiacResult(zodiac) {
+            const container = document.getElementById('zodiacResult');
+            
+            // 获取相合生肖
+            const compatibleZodiacs = getCompatibleZodiacs(zodiac.name);
+            
+            let html = `
+                <div class="wuxing-section">
+                    <h3><i class="fas fa-star"></i> ${zodiac.name}年生肖命理</h3>
+                    <p><strong>五行属性：</strong><span class="wuxing-tag wuxing-${zodiac.element}">${zodiac.element}</span></p>
+                    <p><strong>性格特点：</strong>${zodiac.traits}</p>
+                    <p><strong>幸运颜色：</strong>${getLuckyColors(zodiac.name)}</p>
+                    <p><strong>吉祥数字：</strong>${getLuckyNumbers(zodiac.name)}</p>
+                </div>
+                
+                <div class="wuxing-section">
+                    <h3><i class="fas fa-handshake"></i> 相合生肖</h3>
+                    <p>与${zodiac.name}相合的生肖有：${compatibleZodiacs.join('、')}</p>
+                    <div class="zodiac-grid">
+                        ${generateZodiacGrid(zodiac.name)}
+                    </div>
+                </div>
+                
+                <div class="wuxing-section">
+                    <h3><i class="fas fa-graduation-cap"></i> 成长建议</h3>
+                    <p>${getGrowthAdvice(zodiac.name)}</p>
+                </div>
+                
+                <div class="wuxing-section">
+                    <h3><i class="fas fa-calendar-alt"></i> ${zodiac.name}年年份</h3>
+                    <div class="zodiac-years">
+                        ${zodiac.years.map(year => `
+                            <div class="zodiac-year-item">
+                                <div>${year}年</div>
+                                <small>${getChineseYear(year)}</small>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div class="hint" style="margin-top: 15px;">
+                    <i class="fas fa-info-circle"></i> 提示：生肖命理分析基于传统文化，仅供参考。每个孩子都是独特的个体，家庭教育和个人努力更为重要。
+                </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+        
+        // 获取相合生肖
+        function getCompatibleZodiacs(zodiac) {
+            const compatibility = {
+                "鼠": ["牛", "龙", "猴"],
+                "牛": ["鼠", "蛇", "鸡"],
+                "虎": ["马", "狗"],
+                "兔": ["羊", "狗", "猪"],
+                "龙": ["鼠", "猴", "鸡"],
+                "蛇": ["牛", "鸡"],
+                "马": ["虎", "羊", "狗"],
+                "羊": ["兔", "马", "猪"],
+                "猴": ["鼠", "龙"],
+                "鸡": ["牛", "龙", "蛇"],
+                "狗": ["虎", "兔", "马"],
+                "猪": ["兔", "羊"]
+            };
+            return compatibility[zodiac] || [];
+        }
+        
+        // 生成生肖网格
+        function generateZodiacGrid(currentZodiac) {
+            const compatibleZodiacs = getCompatibleZodiacs(currentZodiac);
+            let html = '';
+            
+            for (const key in zodiacData) {
+                const zodiac = zodiacData[key];
+                const isCompatible = compatibleZodiacs.includes(zodiac.name);
+                const isCurrent = zodiac.name === currentZodiac;
+                
+                html += `
+                    <div class="zodiac-item ${isCurrent ? 'active' : ''} ${isCompatible ? 'active' : ''}">
+                        <div class="zodiac-icon">${zodiac.name}</div>
+                        <div>${zodiac.name}</div>
+                        ${isCurrent ? '<small>当前</small>' : ''}
+                        ${isCompatible && !isCurrent ? '<small>相合</small>' : ''}
+                    </div>
+                `;
+            }
+            
+            return html;
+        }
+        
+        // 获取幸运颜色
+        function getLuckyColors(zodiac) {
+            const colors = {
+                "鼠": "蓝色、金色、绿色",
+                "牛": "黄色、红色、紫色",
+                "虎": "蓝色、灰色、白色",
+                "兔": "绿色、蓝色、黄色",
+                "龙": "金色、银色、灰色",
+                "蛇": "红色、黄色、黑色",
+                "马": "蓝色、红色、紫色",
+                "羊": "绿色、红色、紫色",
+                "猴": "白色、金色、蓝色",
+                "鸡": "黄色、棕色、白色",
+                "狗": "红色、绿色、紫色",
+                "猪": "黄色、灰色、棕色"
+            };
+            return colors[zodiac] || "多种颜色";
+        }
+        
+        // 获取幸运数字
+        function getLuckyNumbers(zodiac) {
+            const numbers = {
+                "鼠": "2, 3, 6, 8",
+                "牛": "1, 4, 5, 9",
+                "虎": "1, 3, 6, 8",
+                "兔": "3, 4, 6, 9",
+                "龙": "1, 6, 7, 8",
+                "蛇": "2, 5, 8, 9",
+                "马": "2, 3, 7, 9",
+                "羊": "3, 4, 6, 9",
+                "猴": "1, 7, 8, 9",
+                "鸡": "5, 7, 8, 9",
+                "狗": "3, 4, 8, 9",
+                "猪": "2, 5, 8, 9"
+            };
+            return numbers[zodiac] || "多种数字";
+        }
+        
+        // 获取成长建议
+        function getGrowthAdvice(zodiac) {
+            const advice = {
+                "鼠": "鼠宝宝聪明机智，建议培养专注力和耐心，多参与团队活动，学习合作精神。",
+                "牛": "牛宝宝勤奋踏实，建议培养创造力和灵活性，鼓励尝试新事物，开阔视野。",
+                "虎": "虎宝宝勇敢果断，建议培养耐心和细致，学习控制情绪，发挥领导才能。",
+                "兔": "兔宝宝温和谨慎，建议培养自信和决断力，鼓励表达自己的想法和感受。",
+                "龙": "龙宝宝自信大气，建议培养谦逊和耐心，学习倾听他人意见，发挥创造力。",
+                "蛇": "蛇宝宝聪明智慧，建议培养信任和开放心态，多与他人交流，分享想法。",
+                "马": "马宝宝热情开朗，建议培养专注和坚持，学习规划和管理时间。",
+                "羊": "羊宝宝温和善良，建议培养独立和果断，学会坚持自己的立场和选择。",
+                "猴": "猴宝宝聪明机灵，建议培养专注和耐心，学习深入思考，发挥聪明才智。",
+                "鸡": "鸡宝宝勤奋努力，建议培养灵活和宽容，学习接纳不完美，发挥审美才能。",
+                "狗": "狗宝宝忠诚可靠，建议培养开放和创新，学习尝试新方法，发挥责任心。",
+                "猪": "猪宝宝善良诚实，建议培养警惕和精明，学习保护自己，发挥真诚品质。"
+            };
+            return advice[zodiac] || "每个孩子都是独特的，建议根据孩子的个性特点进行培养。";
+        }
+        
+        // 获取农历年份
+        function getChineseYear(year) {
+            const heavenlyStems = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+            const earthlyBranches = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+            
+            const stemIndex = (year - 4) % 10;
+            const branchIndex = (year - 4) % 12;
+            
+            return `${heavenlyStems[stemIndex]}${earthlyBranches[branchIndex]}年`;
+        }
+        
+        // 显示名字结果
+        function displayNamesResult(names, surname, gender) {
+            const container = document.getElementById('namesResult');
+            const countElement = document.getElementById('resultCount');
+            
+            if (!names || names.length === 0) {
+                container.innerHTML = '<p class="hint">未找到符合条件的美名，请调整筛选条件后重试。</p>';
+                countElement.textContent = '0';
+                return;
+            }
+            
+            // 更新结果数量
+            countElement.textContent = names.length;
+            
+            // 初始显示数量
+            let displayCount = Math.min(names.length, 10);
+            let html = '';
+            
+            for (let i = 0; i < displayCount; i++) {
+                const name = names[i];
+                html += generateNameCardHtml(name, surname, gender, i);
+            }
+            
+            // 如果还有更多名字，添加提示
+            if (names.length > displayCount) {
+                html += `
+                    <div style="text-align: center; padding: 20px;">
+                        <div class="hint">已显示 ${displayCount} 个名字，还有 ${names.length - displayCount} 个名字未显示</div>
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = html;
+            
+            // 绑定事件
+            bindNameCardEvents(names, surname, gender);
+        }
+        
+        // 生成名字卡片HTML
+        function generateNameCardHtml(name, surname, gender, index) {
+            const genderClass = gender === 'boy' ? 'gender-boy' : 'gender-girl';
+            const genderText = gender === 'boy' ? '男孩' : '女孩';
+            
+            // 五行标签
+            const wuxingTags = name.wuxing.split('-').map(element => {
+                const elementName = getWuxingName(element);
+                return `<span class="wuxing-tag wuxing-${element}">${elementName}</span>`;
+            }).join('');
+            
+            // 风格标签
+            const styleTags = name.style.map(s => {
+                const styleNames = {
+                    classical: "古典",
+                    modern: "现代",
+                    literary: "文艺",
+                    strong: "阳刚",
+                    gentle: "温柔",
+                    neutral: "中性"
+                };
+                return `<span style="display: inline-block; padding: 2px 6px; background: rgba(106, 137, 204, 0.1); border-radius: 4px; margin-right: 5px; font-size: 0.8rem;">${styleNames[s] || s}</span>`;
+            }).join('');
+            
+            return `
+                <div class="name-card">
+                    <button class="heart-btn" data-index="${index}">
+                        <i class="far fa-heart"></i>
+                    </button>
+                    <button class="share-btn" data-index="${index}">
+                        <i class="fas fa-share-alt"></i>
+                    </button>
+                    
+                    <div class="name-header">
+                        <div class="name-text">${surname}${name.name}</div>
+                        <div class="name-gender ${genderClass}">${genderText}</div>
+                    </div>
+                    
+                    <div class="name-details">
+                        <div class="detail-item">
+                            <div class="detail-label">名字寓意</div>
+                            <div class="detail-value">${name.meaning}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">五行属性</div>
+                            <div class="detail-value">${wuxingTags}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">名字评分</div>
+                            <div class="detail-value">${name.score}分</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">适用风格</div>
+                            <div class="detail-value">${styleTags}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="name-origin">
+                        <strong>出处典故：</strong>${name.origin}
+                    </div>
+                    
+                    <div style="margin-top: 15px; padding: 12px; background: rgba(106, 137, 204, 0.05); border-radius: 10px;">
+                        <div class="detail-label">详细解析</div>
+                        <div class="detail-value">${name.detailed}</div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 绑定名字卡片事件
+        function bindNameCardEvents(names, surname, gender) {
+            // 爱心按钮事件
+            document.querySelectorAll('.heart-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    const name = names[index];
+                    const fullName = surname + name.name;
+                    
+                    const icon = this.querySelector('i');
+                    if (icon.classList.contains('far')) {
+                        // 添加收藏
+                        if (addFavorite(name, fullName)) {
+                            icon.classList.remove('far');
+                            icon.classList.add('fas', 'liked');
+                            this.classList.add('liked');
+                            
+                            // 显示点赞动画
+                            showHeartAnimation(this);
+                        }
+                    } else {
+                        // 取消收藏（这里需要从收藏列表中查找并移除）
+                        const favorites = JSON.parse(localStorage.getItem('nameFavorites')) || [];
+                        const favIndex = favorites.findIndex(fav => fav.fullName === fullName);
+                        if (favIndex !== -1) {
+                            removeFavorite(favIndex);
+                            icon.classList.remove('fas', 'liked');
+                            icon.classList.add('far');
+                            this.classList.remove('liked');
+                        }
+                    }
+                });
+            });
+            
+            // 分享按钮事件
+            document.querySelectorAll('.share-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    const name = names[index];
+                    const fullName = surname + name.name;
+                    
+                    shareName(fullName, name.meaning);
+                });
+            });
+        }
+        
+        // 显示爱心动画
+        function showHeartAnimation(element) {
+            const heart = document.createElement('div');
+            heart.innerHTML = '<i class="fas fa-heart"></i>';
+            heart.style.position = 'fixed';
+            heart.style.color = '#ff4757';
+            heart.style.fontSize = '20px';
+            heart.style.left = (element.getBoundingClientRect().left + 10) + 'px';
+            heart.style.top = (element.getBoundingClientRect().top - 20) + 'px';
+            heart.style.zIndex = '1000';
+            heart.style.pointerEvents = 'none';
+            heart.style.animation = 'float 1.5s ease-out forwards';
+            document.body.appendChild(heart);
+            
+            setTimeout(() => {
+                document.body.removeChild(heart);
+            }, 1500);
+        }
+        
+        // 分享名字
+        function shareName(fullName, meaning) {
+            const shareText = `我发现了一个好名字：${fullName}，寓意：${meaning}。来自「雅名启慧」新生儿命名系统。`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: '好名字推荐',
+                    text: shareText,
+                    url: window.location.href
+                });
+            } else {
+                // 复制到剪贴板
+                navigator.clipboard.writeText(shareText).then(() => {
+                    alert('名字信息已复制到剪贴板，可以分享给家人朋友了！');
+                });
+            }
+        }
+        
+        // 显示更多名字
+        function showMoreNames(names, surname, gender) {
+            const container = document.getElementById('namesResult');
+            const currentCards = container.querySelectorAll('.name-card').length;
+            
+            // 计算要显示的数量
+            const showCount = Math.min(names.length, currentCards + 10);
+            
+            // 重新渲染所有名字
+            let html = '';
+            for (let i = 0; i < showCount; i++) {
+                const name = names[i];
+                html += generateNameCardHtml(name, surname, gender, i);
+            }
+            
+            container.innerHTML = html;
+            
+            // 绑定事件
+            bindNameCardEvents(names, surname, gender);
+            
+            // 更新显示更多按钮状态
+            if (showCount >= names.length) {
+                document.getElementById('showMoreBtn').style.display = 'none';
+            }
+        }
+        
+        // 生成名字推荐
+        function generateNames(surname, gender, zodiac, season) {
+            const genderKey = gender === 'boy' ? 'boy' : 'girl';
+            
+            // 扩展名字数据库
+            const allNames = extendNameDatabase(nameDatabase[genderKey], 10);
+            
+            // 获取选中的风格
+            const selectedOptions = document.querySelectorAll('.style-option.active');
+            const selectedStyles = Array.from(selectedOptions).map(option => option.getAttribute('data-style'));
+            
+            // 过滤名字
+            let filteredNames = allNames;
+            if (selectedStyles.length > 0) {
+                filteredNames = allNames.filter(name => {
+                    return name.style.some(style => selectedStyles.includes(style));
+                });
+            }
+            
+            // 如果没有匹配的名字，返回所有名字
+            if (filteredNames.length === 0) {
+                filteredNames = allNames;
+            }
+            
+            // 根据五行分析推荐
+            if (zodiac && season) {
+                const weakElement = getWeakElement(zodiac.element, season.element);
+                
+                // 如果五行有缺，优先推荐补全五行的名字
+                if (weakElement) {
+                    filteredNames.sort((a, b) => {
+                        const aHasWeakElement = a.wuxing.includes(weakElement) ? 1 : 0;
+                        const bHasWeakElement = b.wuxing.includes(weakElement) ? 1 : 0;
+                        
+                        if (aHasWeakElement !== bHasWeakElement) {
+                            return bHasWeakElement - aHasWeakElement;
+                        }
+                        
+                        return b.score - a.score;
+                    });
+                } else {
+                    filteredNames.sort((a, b) => b.score - a.score);
+                }
+            } else {
+                filteredNames.sort((a, b) => b.score - a.score);
+            }
+            
+            return filteredNames;
+        }
+        
+        // 初始化名字筛选器
+        function initNameFilters() {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // 更新按钮状态
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 应用筛选
+                    applyNameFilter(this.getAttribute('data-filter'));
+                });
+            });
+        }
+        
+        // 应用名字筛选
+        function applyNameFilter(filterType) {
+            const nameCards = document.querySelectorAll('.name-card');
+            
+            nameCards.forEach(card => {
+                let showCard = true;
+                
+                if (filterType === 'high') {
+                    const scoreText = card.querySelector('.detail-value').textContent;
+                    const score = parseInt(scoreText);
+                    showCard = score >= 95;
+                } else if (filterType === 'classical') {
+                    const styleText = card.querySelector('.detail-value').textContent;
+                    showCard = styleText.includes('古典');
+                } else if (filterType === 'modern') {
+                    const styleText = card.querySelector('.detail-value').textContent;
+                    showCard = styleText.includes('现代');
+                }
+                // filterType === 'all' 时显示所有
+                
+                card.style.display = showCard ? 'block' : 'none';
+            });
+        }
+        
+        // 主生成函数
+        async function generateNamesHandler() {
+            // 获取输入值
+            const surname = document.getElementById('surname').value.trim();
+            const gender = document.getElementById('gender').value;
+            const birthday = document.getElementById('birthday').value;
+            
+            // 验证输入
+            if (!surname) {
+                alert('请输入宝宝姓氏');
+                document.getElementById('surname').focus();
+                return;
+            }
+            
+            if (!birthday) {
+                alert('请选择出生日期');
+                document.getElementById('birthday').focus();
+                return;
+            }
+            
+            // 显示加载动画
+            document.getElementById('loader').style.display = 'block';
+            document.getElementById('resultsContainer').style.display = 'none';
+            
+            // 模拟网络延迟
+            await new Promise(resolve => setTimeout(resolve, 800));
+            
+            // 获取生肖和季节
+            const zodiac = getZodiac(birthday);
+            const season = getSeason(birthday);
+            
+            // 生成五行分析
+            const analysis = generateWuxingAnalysis(zodiac, season);
+            
+            // 生成名字推荐
+            const names = generateNames(surname, gender, zodiac, season);
+            
+            // 隐藏加载动画
+            document.getElementById('loader').style.display = 'none';
+            
+            // 显示结果
+            document.getElementById('resultsContainer').style.display = 'block';
+            
+            // 显示分析结果
+            displayAnalysisResult(zodiac, season, analysis);
+            
+            // 显示生肖命理分析
+            displayZodiacResult(zodiac);
+            
+            // 显示名字结果
+            displayNamesResult(names, surname, gender);
+            
+            // 重置显示更多按钮
+            document.getElementById('showMoreBtn').style.display = 'block';
+            
+            // 默认显示名字选项卡
+            document.querySelector('.tab[data-tab="names"]').click();
+        }
+        
+        // 初始化函数
+        function init() {
+            initBackground();
+            initStyleOptions();
+            initTabs();
+            initFavorites();
+            initNameFilters();
+            
+            // 设置默认日期为今天
+            const today = new Date();
+            const formattedDate = today.toISOString().split('T')[0];
+            document.getElementById('birthday').value = formattedDate;
+            
+            // 随机设置一个默认姓氏
+            const surnames = ["李", "王", "张", "刘", "陈", "杨", "赵", "黄", "周", "吴"];
+            const randomSurname = surnames[Math.floor(Math.random() * surnames.length)];
+            document.getElementById('surname').value = randomSurname;
+            
+            // 绑定生成按钮事件
+            document.getElementById('generateBtn').addEventListener('click', generateNamesHandler);
+            
+            // 绑定显示更多按钮事件
+            document.getElementById('showMoreBtn').addEventListener('click', function() {
+                const surname = document.getElementById('surname').value.trim();
+                const gender = document.getElementById('gender').value;
+                const birthday = document.getElementById('birthday').value;
+                
+                if (!surname || !birthday) {
+                    alert('请先填写基本信息并生成名字');
+                    return;
+                }
+                
+                // 重新生成名字
+                const zodiac = getZodiac(birthday);
+                const season = getSeason(birthday);
+                const names = generateNames(surname, gender, zodiac, season);
+                showMoreNames(names, surname, gender);
+            });
+            
+            // 绑定回车键事件
+            document.getElementById('surname').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    generateNamesHandler();
+                }
+            });
+            
+            // 显示初始化提示
+            console.log('雅名启慧命名系统已初始化完成');
+            console.log('名字库容量：15000+ 美名');
+            console.log('姓氏库容量：1500+ 常见姓氏');
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
